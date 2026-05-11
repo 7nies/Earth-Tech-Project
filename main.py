@@ -49,14 +49,13 @@ class EcoQuestApp:
             (SCREEN_W, SCREEN_H)
         )
         self.logo = pygame.transform.scale(
-            pygame.image.load("assets/images/logo_px.png.png").convert_alpha(),
+            pygame.image.load("assets/images/logo_px.png").convert_alpha(),
             (232, 226)
         )
         self.menu_buttons = {
             "play": pygame.Rect(270, 366, 260, 44),
             "settings": pygame.Rect(270, 422, 260, 44),
             "quiz": pygame.Rect(270, 478, 260, 44),
-            "quit": pygame.Rect(270, 534, 260, 44),
         }
 
     def _draw_centered_lines(self, lines, font, color, start_y):
@@ -120,6 +119,7 @@ class EcoQuestApp:
                 if rect.collidepoint(event.pos):
                     self.hovered = name
                     break
+    
 
         if event.type == pygame.MOUSEBUTTONDOWN:
             for name, rect in self.menu_buttons.items():
@@ -131,8 +131,6 @@ class EcoQuestApp:
                     self.switch_to_settings()
                 elif name == "quiz":
                     self.switch_to_quiz()
-                elif name == "quit":
-                    self.running = False
                 return
 
         if event.type == pygame.KEYDOWN:
@@ -217,8 +215,7 @@ class EcoQuestApp:
         self.screen.blit(title, (SCREEN_W // 2 - title.get_width() // 2, 276 + bob))
         self._draw_centered_lines(
             [
-                "Play, open settings,",
-                "or try the eco quiz.",
+                "Play, or try the eco quiz.",
             ],
             self.font_subtitle,
             SUBTITLE_COLOR,
@@ -229,7 +226,6 @@ class EcoQuestApp:
         self._draw_menu_button("play", self.menu_buttons["play"], tone="blue")
         self._draw_menu_button("settings", self.menu_buttons["settings"], tone="gold")
         self._draw_menu_button("quiz", self.menu_buttons["quiz"], tone="blue")
-        self._draw_menu_button("quit", self.menu_buttons["quit"], tone="red")
         self._draw_toast()
 
     def _draw_toast(self):
