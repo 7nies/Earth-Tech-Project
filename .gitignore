@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.pdb
+.Python
+env/
+venv/
+ENV/
+venv.bak/
+.venv/
+
+# Virtual environment
+venv/
+.venv/
+
+# VS Code
+.vscode/
+
+# Pygame asset caches
+*.cache
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Local settings
+local_settings.py
+
+# Ignore Python compiled files from other interpreters
+*.so
+*.dylib
+*.dll
+
+# Ignore temporary files
+*.tmp
+*.swp
+*.swo
+*.bak
