@@ -16,16 +16,13 @@ class GameState:
         self.level_stars = {}
 
     def unlock_world(self, world):
-        """Unlock a world while preserving any existing progress."""
         self.levels_unlocked[world] = max(1, self.levels_unlocked.get(world, 0))
 
     def record_level_result(self, world, level, stars, score):
-        """Store the best stars and score reached for a level."""
         self.levels_completed[world] = max(self.levels_completed.get(world, 0), level)
-        score_key = f"{world}_{level}"
-        stars_key = f"{world}_{level}"
-        self.level_stars[stars_key] = max(stars, self.level_stars.get(stars_key, 0))
-        self.scores[score_key] = max(score, self.scores.get(score_key, 0))
+        key = f"{world}_{level}"
+        self.level_stars[key] = max(stars, self.level_stars.get(key, 0))
+        self.scores[key]      = max(score, self.scores.get(key, 0))
 
     def get_level_score(self, world, level):
         return self.scores.get(f"{world}_{level}", 0)

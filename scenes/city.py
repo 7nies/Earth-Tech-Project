@@ -50,7 +50,6 @@ class CityScene(BaseScene):
         self.score = 0
         self.lives = 3
         self.basket = pygame.Rect(340, 520, 120, 36)
-        # Load the city background image and scale it to the game screen size.
         self.background = pygame.transform.scale(
             pygame.image.load("assets/images/bg_city.png").convert(),
             (800, 600)
