@@ -31,17 +31,43 @@ class ForestScene(BaseScene):
         self.scroll_speed = 108 + self.level * 22
         self.timer = 0.0
 
-        self.background = pygame.transform.scale(pygame.image.load("assets/images/bg_sky.png").convert(), (SCREEN_W, SCREEN_H))
-        self.ground_tile = pygame.transform.scale(pygame.image.load("assets/images/ground.png").convert_alpha(), (240, 88))
-        self.seedling_image = self._fit_sprite(pygame.image.load("assets/images/plant_seed.png").convert_alpha(), (90, 68))
-        self.tree_image = self._fit_sprite(pygame.image.load("assets/images/plant_grown.png").convert_alpha(), (156, 184))
-        self.heart_image = self._fit_sprite(pygame.image.load("assets/images/heart.png").convert_alpha(), (42, 30))
-        self.hud = GameHUD(self.font_title, self.font_text, self.font_small, self.heart_image)
+        self.background = pygame.Surface((SCREEN_W, SCREEN_H))
+        self.background.fill((8, 36, 18))
+        self.ground_tile = pygame.transform.scale(
+            pygame.image.load("assets/images/ground.png").convert_alpha(), 
+            (450, 150)
+        )
+        self.seedling_image = self._fit_sprite(
+            pygame.image.load("assets/images/plant_seed.png").convert_alpha(), 
+            (120, 90)
+        )
+        self.tree_image = self._fit_sprite(
+            pygame.image.load("assets/images/plant_grown.png").convert_alpha(),
+            (350, 425)
+        )
+        self.heart_image = self._fit_sprite(
+            pygame.image.load("assets/images/heart.png").convert_alpha(), 
+            (42, 30)
+        )
+        self.hud = GameHUD(
+            self.font_title, self.font_text, self.font_small, 
+            self.heart_image
+        )
+        self.bicycle_image = self._fit_sprite(
+            pygame.image.load("assets/images/bicycle.png").convert_alpha(),
+            (275, 275)
+        )
         
         self.parallax_layers = self._load_parallax_layers()
 
     def _load_parallax_layers(self):
-        specs = [("assets/images/plx-1.png", 0.025, 56, 1.20, 120), ("assets/images/plx-2.png", 0.045, 72, 1.20, 150), ("assets/images/plx-3.png", 0.070, 90, 1.20, 180), ("assets/images/plx-4.png", 0.110, 116, 1.18, 220), ("assets/images/plx-5.png", 0.160, 140, 1.16, 255)]
+        specs = [
+            ("assets/images/plx-1.png", 0.025, 56, 1.20, 120), 
+            ("assets/images/plx-2.png", 0.045, 72, 1.20, 150), 
+            ("assets/images/plx-3.png", 0.070, 90, 1.20, 180), 
+            ("assets/images/plx-4.png", 0.110, 116, 1.18, 220), 
+            ("assets/images/plx-5.png", 0.160, 140, 1.16, 255)
+        ]
         layers = []
         for path, speed, y, scale, alpha in specs:
             img = pygame.image.load(path).convert_alpha()
@@ -61,7 +87,7 @@ class ForestScene(BaseScene):
         self.seed = PhysicsObject(self.bike_pos.x + 78, self.bike_pos.y - 34, vx=280, vy=-320, drag=0.02)
 
     def _register_growth(self, target, bonus):
-        tree_rect = self.tree_image.get_rect(midbottom=(target["rect"].centerx, self.ground_y + 12))
+        tree_rect = self.tree_image.get_rect(midbottom=(target["rect"].centerx, self.ground_y + 20))
         self.grown_plants.append({"rect": tree_rect, "x": float(tree_rect.x), "life": 1.9})
         self.hit += 1
         self.score += 15 + bonus
@@ -148,7 +174,8 @@ class ForestScene(BaseScene):
 
         for target in self.targets: screen.blit(self.seedling_image, target["rect"].topleft)
 
-        pygame.draw.circle(screen, BLACK, (int(self.bike_pos.x) + 18, int(self.bike_pos.y) + 18), 18, 4)
+        bike_rect = self.bicycle_image.get_rect(center=(int(self.bike_pos.x) + 18, int(self.bike_pos.y) + 30))
+        screen.blit(self.bicycle_image, bike_rect)
 
         if self.seed:
             pygame.draw.circle(screen, (150, 96, 38), (int(self.seed.x), int(self.seed.y)), 9)
