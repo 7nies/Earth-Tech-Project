@@ -222,7 +222,7 @@ class CityScene(BaseScene):
             screen.blit(overlay, (20, 120))
             result_title = self.font_title.render("City Restored!", True, WHITE)
             screen.blit(result_title, (400 - result_title.get_width() // 2, 160))
-            result_text = self.font_text.render(f"Score: {self.score}   Stars: {self.stars}", True, WHITE)
+            result_text = self.font_text.render(f"Score: {self.score} Stars: {self.stars}", True, WHITE)
             screen.blit(result_text, (400 - result_text.get_width() // 2, 220))
             for star_index in range(3):
                 color = YELLOW if star_index < self.stars else (120, 120, 120)

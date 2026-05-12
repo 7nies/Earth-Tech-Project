@@ -85,7 +85,7 @@ class GameHUD:
     def _draw_score_pill(self, screen, score, accent_color, timer):
         """Small rounded pill in the top-left showing the current score."""
         bob    = math.sin(timer * 2.2) * 2
-        label  = self.font_text.render(f"\u2b50 {score}", True, (60, 40, 0))
+        label  = self.font_text.render(f"¤ {score}", True, (60, 40, 0))
         pad_x  = 14
         pad_y  = 8
         w      = label.get_width()  + pad_x * 2

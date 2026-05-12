@@ -30,13 +30,31 @@ class OceanScene(BaseScene):
         self.combo_window = 1.35
         self.last_capture_time = None
 
-        self.background = pygame.transform.scale(pygame.image.load("assets/images/bg_ocean.png").convert(), (SCREEN_W, SCREEN_H))
-        self.sandground = pygame.transform.scale(pygame.image.load("assets/images/sandground.png").convert_alpha(), (1000, 200))
-        self.heart_image = self._fit_sprite(pygame.image.load("assets/images/heart.png").convert_alpha(), (42, 30))
-        self.hud = GameHUD(self.font_title, self.font_text, self.font_small, self.heart_image)
+        self.background = pygame.transform.scale(
+            pygame.image.load("assets/images/bg_ocean.png").convert(), 
+            (SCREEN_W, SCREEN_H)
+        )
+        self.sandground = pygame.transform.scale(
+            pygame.image.load("assets/images/sandground.png").convert_alpha(), 
+            (1000, 100)
+        )
+        self.heart_image = self._fit_sprite(
+            pygame.image.load("assets/images/heart.png").convert_alpha(), 
+            (42, 30)
+        )
+        self.hud = GameHUD(
+            self.font_title, 
+            self.font_text, 
+            self.font_small, 
+            self.heart_image
+        )
         
         self.waste_images = [pygame.image.load(f"assets/images/trash{i}.png").convert_alpha() for i in range(1, 6)]
         self.fish_images = [self._fit_sprite(pygame.image.load(f"assets/images/fish{i}.png").convert_alpha(), (92, 56)) for i in range(1, 4)]
+        self.net_image = self._fit_sprite(
+            pygame.image.load("assets/images/net.png").convert_alpha(),
+            (74, 74)
+        )
         self.bubbles = [{"x": random.randint(32, SCREEN_W - 32), "y": random.randint(52, SCREEN_H - 42), "speed": random.uniform(18, 40), "radius": random.randint(3, 7), "phase": random.uniform(0.0, math.tau)} for _ in range(18)]
         
         self._start_level()
@@ -157,7 +175,7 @@ class OceanScene(BaseScene):
 
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
-        screen.blit(self.sandground, (-120, SCREEN_H - self.sandground.get_height() + 4))
+        screen.blit(self.sandground, (-120, SCREEN_H - self.sandground.get_height()))
         
         for bubble in self.bubbles:
             x, y, r = int(bubble["x"]), int(bubble["y"] + math.sin(self.timer * 1.8 + bubble["phase"]) * 4), bubble["radius"]
@@ -181,7 +199,9 @@ class OceanScene(BaseScene):
 
         if self.net:
             center = (int(self.net.x), int(self.net.y))
-            pygame.draw.circle(screen, (26, 47, 70), center, 13, 3)
+            angle = -math.degrees(math.atan2(self.net.vy, self.net.vx)) if hasattr(self.net, "vy") else 0
+            rotated = pygame.transform.rotate(self.net_image, angle)
+            screen.blit(rotated, rotated.get_rect(center=center).topleft)
 
         self._draw_feedback(screen, self.timer)
         

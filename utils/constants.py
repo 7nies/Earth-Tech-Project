@@ -12,8 +12,9 @@ YELLOW = (255, 215,   0)
 RED    = (220,  50,  50)
 
 # Fonts
-BODY_FONT  = "assets/fonts/PixelifySans-Regular.ttf"
 TITLE_FONT = "assets/fonts/Jacquard12-Regular.ttf"
+BODY_FONT  = "assets/fonts/Jersey10-Regular.ttf"
+FALLBACK_FONT = "assets/fonts/PixelifySans-Regular.ttf"
 
 # UI palette
 CARD        = (255, 248, 220)

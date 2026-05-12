@@ -88,7 +88,7 @@ class BaseScene:
 
         for surf, y in (
             (self.font_title.render(title_text, True, WHITE), 192),
-            (self.font_text.render(f"Score: {score}   Stars: {stars}", True, WHITE), 244),
+            (self.font_text.render(f"Score: {score} ¤ Stars: {stars}", True, WHITE), 244),
             (self.font_small.render("Click or press any key to return.", True, WHITE), 338),
         ):
             screen.blit(surf, (400 - surf.get_width() // 2, y))

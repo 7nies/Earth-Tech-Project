@@ -16,8 +16,9 @@ class ForestScene(BaseScene):
         self.on_complete = on_complete
         self.score = 0
         self.lives = 4
-        self.bike_pos = pygame.Vector2(128, 492)
+        self.bike_pos = pygame.Vector2(128, 462)
         self.ground_y = 518
+        self.ground_draw_y = self.ground_y - 28
         self.targets = []
         self.grown_plants = []
         self.spawn_timer = 0.0
@@ -43,7 +44,7 @@ class ForestScene(BaseScene):
         )
         self.tree_image = self._fit_sprite(
             pygame.image.load("assets/images/plant_grown.png").convert_alpha(),
-            (350, 425)
+            (260, int(SCREEN_H * 0.35))
         )
         self.heart_image = self._fit_sprite(
             pygame.image.load("assets/images/heart.png").convert_alpha(), 
@@ -62,18 +63,18 @@ class ForestScene(BaseScene):
 
     def _load_parallax_layers(self):
         specs = [
-            ("assets/images/plx-1.png", 0.025, 56, 1.20, 120), 
-            ("assets/images/plx-2.png", 0.045, 72, 1.20, 150), 
-            ("assets/images/plx-3.png", 0.070, 90, 1.20, 180), 
-            ("assets/images/plx-4.png", 0.110, 116, 1.18, 220), 
-            ("assets/images/plx-5.png", 0.160, 140, 1.16, 255)
+            ("assets/images/plx-1.png", 0.025, 1.20, 120), 
+            ("assets/images/plx-2.png", 0.045, 1.20, 150), 
+            ("assets/images/plx-3.png", 0.070, 1.20, 180), 
+            ("assets/images/plx-4.png", 0.110, 1.18, 220), 
+            ("assets/images/plx-5.png", 0.160, 1.16, 255)
         ]
         layers = []
-        for path, speed, y, scale, alpha in specs:
+        for path, speed, scale, alpha in specs:
             img = pygame.image.load(path).convert_alpha()
             scaled = pygame.transform.scale(img, (int(img.get_width() * scale), int(img.get_height() * scale)))
             scaled.set_alpha(alpha)
-            layers.append({"surface": scaled, "speed": speed, "y": y})
+            layers.append({"surface": scaled, "speed": speed, "y": 0})
         return layers
 
     def _spawn_target(self):
@@ -164,7 +165,7 @@ class ForestScene(BaseScene):
 
         ground_scroll = int(self.timer * self.scroll_speed * 0.12) % self.ground_tile.get_width()
         for x in range(-ground_scroll, SCREEN_W + self.ground_tile.get_width(), self.ground_tile.get_width()):
-            screen.blit(self.ground_tile, (x, self.ground_y - 6))
+            screen.blit(self.ground_tile, (x, self.ground_draw_y))
 
         for plant in self.grown_plants:
             alpha = 255 if plant["life"] > 0.6 else int(255 * (plant["life"] / 0.6))

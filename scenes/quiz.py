@@ -13,46 +13,65 @@ GOLD = (241, 198, 90)
 QUIZ_QUESTIONS = [
     {
         "prompt": "What is the best habit for a clean city?",
-        "choices": [
-            "Sort waste into the right bin",
-            "Leave bottles on the sidewalk",
-            "Throw paper near the drain",
-        ],
+        "choices": ["Sort waste into the right bin", "Leave bottles on the sidewalk", "Throw paper near the drain"],
         "correct": 0,
         "fact": "Sorting waste keeps recyclables out of streets, rivers, and parks.",
     },
     {
         "prompt": "Why should we protect the ocean?",
-        "choices": [
-            "Fish and plants need clean water to live",
-            "Trash makes beaches look brighter",
-            "Plastic helps coral grow faster",
-        ],
+        "choices": ["Fish and plants need clean water to live", "Trash makes beaches look brighter", "Plastic helps coral grow faster"],
         "correct": 0,
         "fact": "Cleaner water protects animals, reefs, and the people who depend on them.",
     },
     {
         "prompt": "What helps a young tree grow well?",
-        "choices": [
-            "Seeds, soil, water, and care",
-            "Plastic bags around its roots",
-            "Smoke from cars every day",
-        ],
+        "choices": ["Seeds, soil, water, and care", "Plastic bags around its roots", "Smoke from cars every day"],
         "correct": 0,
         "fact": "Young plants need healthy soil, water, and time to grow strong.",
     },
     {
         "prompt": "Which action saves energy at home?",
-        "choices": [
-            "Turn lights off when leaving a room",
-            "Keep everything on all day",
-            "Open the fridge for fun",
-        ],
+        "choices": ["Turn lights off when leaving a room", "Keep everything on all day", "Open the fridge for fun"],
         "correct": 0,
         "fact": "Small daily habits reduce waste and make homes more efficient.",
     },
+    {
+        "prompt": "What should you do with a reusable bottle?",
+        "choices": ["Refill it many times", "Throw it away after one drink", "Leave it in the street"],
+        "correct": 0,
+        "fact": "Reusable bottles help reduce plastic waste.",
+    },
+    {
+        "prompt": "Which transport is usually cleaner for short trips?",
+        "choices": ["Walking or cycling", "Driving alone every time", "Leaving the engine running"],
+        "correct": 0,
+        "fact": "Walking and cycling create less pollution and keep the air cleaner.",
+    },
+    {
+        "prompt": "What can children do to help bees and butterflies?",
+        "choices": ["Plant flowers", "Pick every flower", "Spray everything with chemicals"],
+        "correct": 0,
+        "fact": "Flowers give pollinators food and help nature stay balanced.",
+    },
+    {
+        "prompt": "Where should food scraps go if composting is available?",
+        "choices": ["Into the compost bin", "Into the ocean", "Under the sofa"],
+        "correct": 0,
+        "fact": "Compost turns food scraps into rich soil for plants.",
+    },
+    {
+        "prompt": "Why is plastic dangerous for sea animals?",
+        "choices": ["They can eat it or get trapped", "It teaches them to swim", "It makes the sea healthier"],
+        "correct": 0,
+        "fact": "Plastic can hurt animals when they mistake it for food or become stuck in it.",
+    },
+    {
+        "prompt": "What is one way to waste less paper?",
+        "choices": ["Use both sides of a sheet", "Crumple clean paper for fun", "Print everything twice"],
+        "correct": 0,
+        "fact": "Using both sides of paper means fewer trees need to be cut.",
+    },
 ]
-
 
 class QuizScene(BaseScene):
     def __init__(self, game):
@@ -72,6 +91,10 @@ class QuizScene(BaseScene):
             pygame.Rect(88, 338 + index * 60, 624, 44)
             for index in range(3)
         ]
+        self.hovered_choice = None
+        self.choice_offsets = [0.0, 0.0, 0.0]
+        self.choice_click_timer = [0.0, 0.0, 0.0]
+        self.timer = 0.0
         self.on_back = None
         self.reset()
 
@@ -121,6 +144,13 @@ class QuizScene(BaseScene):
                 if self.on_back:
                     self.on_back()
                 return
+        if event.type == pygame.MOUSEMOTION:
+            self.hovered_choice = None
+            if not self.finished and self.selected_choice is None:
+                for index, rect in enumerate(self.choice_rects):
+                    if rect.collidepoint(event.pos):
+                        self.hovered_choice = index
+                        break
 
             if self.finished:
                 if self.restart_button.collidepoint(event.pos):
@@ -129,6 +159,7 @@ class QuizScene(BaseScene):
 
             for index, rect in enumerate(self.choice_rects):
                 if rect.collidepoint(event.pos):
+                    self.choice_click_timer[index] = 0.16
                     self._submit_choice(index)
                     return
 
@@ -147,7 +178,14 @@ class QuizScene(BaseScene):
                 self._advance()
 
     def update(self, dt):
-        return
+        self.timer += dt
+
+        for i in range(3):
+            target = -8.0 if self.hovered_choice == i and self.selected_choice is None else 0.0
+            self.choice_offsets[i] += (target - self.choice_offsets[i]) * min(1.0, dt * 12)
+
+            if self.choice_click_timer[i] > 0:
+                self.choice_click_timer[i] = max(0.0, self.choice_click_timer[i] - dt)
 
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
@@ -193,19 +231,36 @@ class QuizScene(BaseScene):
             screen.blit(label, (102, 250 + line_index * 24))
 
         for index, rect in enumerate(self.choice_rects):
+            offset_y = int(self.choice_offsets[index])
+
+            if self.choice_click_timer[index] > 0:
+                offset_y += 5
+
+            draw_rect = rect.move(0, offset_y)
+
             is_selected = self.selected_choice == index
             is_correct = self.selected_choice is not None and index == question["correct"]
-            color = (71, 128, 191)
-            if is_correct:
-                color = (82, 165, 96)
-            elif is_selected:
-                color = (192, 96, 96)
+            is_hovered = self.hovered_choice == index and self.selected_choice is None
 
-            pygame.draw.rect(screen, color, rect, border_radius=18)
-            pygame.draw.rect(screen, BLACK, rect, 2, border_radius=18)
+            color = (91, 158, 224) if is_hovered else (71, 128, 191)
+
+            if is_correct:
+                color = (82, 185, 112)
+            elif is_selected:
+                color = (220, 108, 108)
+
+            shadow = pygame.Surface(draw_rect.size, pygame.SRCALPHA)
+            pygame.draw.rect(shadow, (0, 0, 0, 36), shadow.get_rect(), border_radius=20)
+            screen.blit(shadow, (draw_rect.x + 5, draw_rect.y + 7))
+
+            pygame.draw.rect(screen, color, draw_rect, border_radius=20)
+            pygame.draw.rect(screen, BLACK, draw_rect, 2, border_radius=20)
+
+            pygame.draw.circle(screen, (255, 255, 255), (draw_rect.x + 22, draw_rect.y + 16), 5)
+
             prefix = f"{index + 1}. "
             label = self.font_button.render(prefix + question["choices"][index], True, WHITE)
-            screen.blit(label, (rect.x + 18, rect.centery - label.get_height() // 2))
+            screen.blit(label, (draw_rect.x + 40, draw_rect.centery - label.get_height() // 2))
 
         if self.selected_choice is not None:
             pygame.draw.rect(screen, (79, 148, 201), self.next_button, border_radius=16)

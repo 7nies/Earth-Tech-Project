@@ -26,6 +26,7 @@ SCENE_BUILDERS = {
 
 class EcoQuestApp:
     def __init__(self):
+        pygame.mixer.pre_init(44100, -16, 2, 512)
         pygame.init()
         self.screen = pygame.display.set_mode((SCREEN_W, SCREEN_H))
         pygame.display.set_caption("Eco-Quest")
@@ -44,10 +45,12 @@ class EcoQuestApp:
         self.toast_timer = 0.0
 
         self.audio_state = {"volume": 0.7, "muted": False}
+        self.music_loaded = False
         self.scene_name  = "menu"
         self.game_scene  = None
 
         self._load_menu_assets()
+        self._start_music()
         self._build_world_select()
         self._build_settings()
         self.quiz_scene = None
@@ -70,6 +73,17 @@ class EcoQuestApp:
         }
 
     # ── scene builders ────────────────────────────────────────────────────────
+
+    def _start_music(self):
+        if not pygame.mixer.get_init():
+            return
+        try:
+            pygame.mixer.music.load("assets/sounds/bgm.mp3")
+            pygame.mixer.music.set_volume(self.audio_state["volume"])
+            pygame.mixer.music.play(-1)
+            self.music_loaded = True
+        except pygame.error:
+            self.music_loaded = False
 
     def _build_world_select(self):
         self.world_select = WorldSelectScene(None)
